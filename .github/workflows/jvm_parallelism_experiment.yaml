@@ -1,0 +1,28 @@
+name: JVM parallelism experiment
+on:
+  push:
+    branches: [jvm-parallelism-experiment]
+jobs:
+  test:
+    name: "Spark ${{ matrix.spark_version }}, Shard ${{ matrix.shard }}, JVMs ${{ matrix.jvms }}"
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        spark_version: ['4.3']
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        jvms: [4, 8]
+    steps:
+      - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
+      - name: Prepare Spark environment
+        uses: ./.github/actions/prepare-spark-env
+        with:
+          spark-version: ${{ matrix.spark_version }}
+      - name: Run Delta Spark tests
+        uses: ./.github/actions/run-delta-spark-tests
+        with:
+          spark-version: ${{ matrix.spark_version }}
+          scala: 2.13.16
+          shard: ${{ matrix.shard }}
+          num-shards: '8'
+          test-parallelism: ${{ matrix.jvms }}
